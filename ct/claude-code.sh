@@ -2,7 +2,7 @@
 # Claude Code LXC - Proxmox VE Helper Script
 # Usage: bash -c "$(wget -qLO - https://github.com/bobhogs/claudecode/raw/main/ct/claude-code.sh)"
 
-source /dev/stdin <<< "$(wget -qLO - https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/misc/build.func)" 2>/dev/null || true
+set -euo pipefail
 
 APP="Claude Code"
 var_disk="8"
@@ -52,6 +52,8 @@ ${CL}"
 }
 
 # ─── Sanity checks ────────────────────────────────────────────────────────────
+header_info
+
 if [[ "$(id -u)" -ne 0 ]]; then
   msg_error "Run as root on the Proxmox host"
   exit 1
@@ -61,8 +63,6 @@ if ! command -v pct &>/dev/null; then
   msg_error "pct not found — this script must run on a Proxmox VE host"
   exit 1
 fi
-
-header_info
 
 # ─── Select next available CT ID ─────────────────────────────────────────────
 CTID=$(pvesh get /cluster/nextid 2>/dev/null || echo "200")
